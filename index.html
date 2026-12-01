@@ -104,6 +104,17 @@
   .btn.line:hover{background:var(--sky-soft)}
   @media(max-width:760px){.feature{grid-template-columns:1fr}.feature img{max-width:380px;margin:0 auto}}
 
+  /* Dernier événement : texte + affiche et vidéo verticale côte à côte */
+  .recap{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(11,31,77,.08)}
+  .recap h3{font-size:1.8rem;margin-bottom:12px}
+  .recap .desc{margin-bottom:24px;color:#2c364b}
+  .recap-media{display:flex;gap:16px;height:440px}
+  .recap-media img{height:100%;width:auto;border-radius:10px;display:block}
+  .short{position:relative;height:100%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--navy)}
+  .short iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+  @media(max-width:960px){.recap{grid-template-columns:1fr}.recap-media{height:auto;display:grid;grid-template-columns:1.255fr 1fr;align-items:start}
+    .recap-media img{width:100%;height:auto}.short{height:auto;width:100%}}
+
   .serie{font-family:'Libre Caslon Text',serif;font-size:clamp(1.3rem,3vw,1.8rem);letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin:6px 0 30px;padding-bottom:12px;border-bottom:2px solid var(--sky)}
   .g-group{margin-bottom:46px}
   .g-group h3{font-size:1.3rem;margin-bottom:4px}
@@ -241,19 +252,18 @@
       <div class="eyebrow">Retour sur nos rencontres</div>
       <h2>Derniers événements</h2>
 
-      <article class="feature">
-        <img src="affiche-bensoussan.jpg" alt="Affiche de la conférence de Georges Bensoussan">
-        <div>
+      <article class="recap">
+        <div class="recap-txt">
           <span class="badge">Conférence · 30 novembre 2026</span>
           <h3>Rencontre avec Georges Bensoussan</h3>
           <p class="desc">À l’occasion de la Journée nationale de commémoration de l’expulsion des Juifs des pays arabo-musulmans, l’historien Georges Bensoussan est intervenu à Tel-Aviv autour de cette page de l’histoire.</p>
-          <div class="vid">
-            <div class="vid-t">Revoir la conférence sur YouTube</div>
-            <div class="player">
-              <div class="player-ph">▶</div>
-              <iframe src="https://www.youtube.com/embed/dhTinwTnOaw" title="Conférence de Georges Bensoussan – MARGOZA" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            </div>
-            <a class="vid-l" href="https://www.youtube.com/shorts/dhTinwTnOaw">Voir la vidéo sur YouTube →</a>
+          <a class="btn navy" href="https://www.youtube.com/shorts/dhTinwTnOaw">Voir la vidéo sur YouTube</a>
+        </div>
+        <div class="recap-media">
+          <img src="affiche-bensoussan.jpg" alt="Affiche de la conférence de Georges Bensoussan">
+          <div class="short">
+            <div class="player-ph">▶</div>
+            <iframe src="https://www.youtube.com/embed/dhTinwTnOaw" title="Conférence de Georges Bensoussan – MARGOZA" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
         </div>
       </article>
