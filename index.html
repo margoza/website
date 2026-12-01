@@ -71,7 +71,8 @@
   .pillar span{font-size:.92rem;color:var(--muted)}
   @media(max-width:800px){.about{grid-template-columns:1fr}}
 
-  .alt{background:var(--sky-soft)}
+  /* fonds alternés automatiquement (s'adapte si une section est masquée) */
+  main > section:nth-of-type(even):not(.contact){background:var(--sky-soft)}
   .events{display:grid;gap:18px}
   .event{display:grid;grid-template-columns:96px 1fr auto;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
   .date{background:var(--navy);color:#fff;border-radius:10px;text-align:center;padding:10px 6px;line-height:1.1}
@@ -184,8 +185,8 @@
     <nav>
       <ul>
         <li><a href="#association">L'association</a></li>
+        <li id="nav-agenda"><a href="#evenements">Prochains événements</a></li>
         <li><a href="#derniers-evenements">Derniers événements</a></li>
-        <li><a href="#evenements">Événements</a></li>
         <li><a href="#videos">Vidéos</a></li>
         <li><a href="#photos">Photos</a></li>
         <li><a href="#adherer">Adhérer</a></li>
@@ -204,7 +205,7 @@
       <div class="tag">Rencontres · Débats · Événements</div>
       <p class="lead">Histoire, culture et actualité de la société israélienne, pour les francophones d’Israël et d’ailleurs.</p>
       <div class="btns">
-        <a class="btn solid" href="#evenements">Prochains événements</a>
+        <a class="btn solid" href="#evenements" id="hero-cta">Prochains événements</a>
         <a class="btn ghost" href="#rejoindre">Rester informé</a>
       </div>
     </div>
@@ -227,7 +228,15 @@
     </div>
   </section>
 
-  <section id="derniers-evenements" class="alt">
+  <section id="evenements">
+    <div class="wrap">
+      <div class="eyebrow">Agenda</div>
+      <h2>Prochains événements</h2>
+      <div class="events" id="events"></div>
+    </div>
+  </section>
+
+  <section id="derniers-evenements">
     <div class="wrap">
       <div class="eyebrow">Retour sur nos rencontres</div>
       <h2>Derniers événements</h2>
@@ -248,14 +257,6 @@
           </div>
         </div>
       </article>
-    </div>
-  </section>
-
-  <section id="evenements" class="alt">
-    <div class="wrap">
-      <div class="eyebrow">Agenda</div>
-      <h2>Prochains événements</h2>
-      <div class="events" id="events"></div>
     </div>
   </section>
 
@@ -287,7 +288,7 @@
     </div>
   </section>
 
-  <section id="photos" class="alt">
+  <section id="photos">
     <div class="wrap">
       <div class="eyebrow">Galerie</div>
       <h2>Nos rencontres en photos</h2>
@@ -328,7 +329,7 @@
     </div>
   </section>
 
-  <section id="idees" class="alt">
+  <section id="idees">
     <div class="wrap">
       <div class="eyebrow">Boîte à idées</div>
       <h2>Une idée, un commentaire ?</h2>
@@ -413,7 +414,11 @@ const today = new Date(); today.setHours(0,0,0,0);
 const upcoming = EVENTS.filter(e => new Date(e.date+'T00:00:00') >= today)
                        .sort((a,b)=> new Date(a.date)-new Date(b.date));
 if(!upcoming.length){
-  box.innerHTML = '<div class="empty">Les prochaines dates seront annoncées très bientôt.<br>Rejoignez nos groupes WhatsApp pour être prévenu en premier.</div>';
+  /* Aucun événement à venir : on masque l'agenda et on renvoie vers le dernier événement */
+  document.getElementById('evenements').remove();
+  document.getElementById('nav-agenda').remove();
+  const cta=document.getElementById('hero-cta');
+  cta.href='#derniers-evenements'; cta.textContent='Notre dernier événement';
 }else{
   box.innerHTML = upcoming.map(e=>{
     const d = new Date(e.date+'T00:00:00');
