@@ -131,17 +131,25 @@
     .recap-media img{width:100%;height:auto}.short{height:auto;width:100%}}
 
   .serie{font-family:'Libre Caslon Text',serif;font-size:clamp(1.3rem,3vw,1.8rem);letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin:6px 0 30px;padding-bottom:12px;border-bottom:2px solid var(--sky)}
-  .g-group{margin-bottom:46px}
+  /* Galerie : grand débat en mosaïque, puis une carte par rencontre */
   .g-group h3{font-size:1.3rem;margin-bottom:4px}
-  .g-detail{color:var(--muted);font-size:.95rem;margin-bottom:16px;max-width:760px}
-  .gallery{columns:3 280px;column-gap:14px}
-  .g-solo{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
-  .g-solo .gallery{columns:1}
-  .g-solo .g-txt h3{font-size:1.3rem;margin-bottom:4px}
-  @media(max-width:700px){.g-solo{grid-template-columns:1fr}.g-solo .gallery{max-width:340px}}
-  .gallery figure{break-inside:avoid;margin-bottom:14px;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--sky-soft)}
-  .gallery img{width:100%;display:block;transition:transform .35s}
-  .gallery figure:hover img{transform:scale(1.03)}
+  .g-detail{color:var(--muted);font-size:.95rem;margin-bottom:18px;max-width:760px}
+  .g-head{font-family:'Inter',sans-serif;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--navy-2);margin:54px 0 18px}
+  .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:180px;grid-auto-flow:dense;gap:12px}
+  .mosaic figure:first-child{grid-column:span 2;grid-row:span 2}
+  .mosaic figure:nth-child(6){grid-column:span 2}
+  .ph{margin:0;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--navy);position:relative}
+  .ph img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .4s}
+  .ph:hover img{transform:scale(1.04)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}
+  .rc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:.2s;display:flex;flex-direction:column}
+  .rc:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(11,31,77,.12)}
+  .rc .ph{aspect-ratio:4/3;border-radius:0}
+  .rc .n{position:absolute;top:10px;right:10px;z-index:1;background:rgba(11,31,77,.85);color:#fff;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px}
+  .rc-t{padding:14px 16px 16px}
+  .rc-t b{font-family:'Libre Caslon Text',serif;color:var(--navy);font-size:1.02rem;line-height:1.3;display:block;margin-bottom:4px}
+  .rc-t span{font-size:.85rem;color:var(--muted);line-height:1.45;display:block}
+  @media(max-width:700px){.mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px;gap:8px}.rc .ph{aspect-ratio:16/10}}
   .lightbox{position:fixed;inset:0;background:rgba(5,12,32,.94);z-index:50;display:none;align-items:center;justify-content:center}
   .lightbox.open{display:flex}
   .lightbox img{max-width:90vw;max-height:80vh;border-radius:6px}
@@ -470,12 +478,14 @@ if(!upcoming.length){
 }
 /* ==== GALERIE ====
    Photos dans le dossier gal/ (gal01.jpg, gal02.jpg...). Un bloc par rencontre :
-   titre, detail (facultatif) et la liste des numéros de photos. */
+   titre, detail (facultatif) et la liste des numéros de photos.
+   Le premier bloc est affiché en grande mosaïque (sa 1re photo en grand) ;
+   les suivants en cartes (la 1re photo sert de couverture). */
 const G = n => `gal/gal${String(n).padStart(2,'0')}.jpg`;
 const GALERIE = [
   { titre:"Débat du 25 octobre 2026 : Les défis d'Israël, enjeux d'une élection",
     detail:"Avec Georges Bensoussan, Denis Charbit, Daniel Haïk, Yaëlle Ifrah et Yves Mamou",
-    photos:[8,14,9,10,11,12,13,7] },
+    photos:[14,8,9,10,11,7,12,13] },
   { titre:"Rencontre avec Olivier Rafowicz",
     detail:"Candidat sur la liste Israël Beitenou, menée par Avigdor Liberman",
     photos:[4,3] },
@@ -508,22 +518,21 @@ document.getElementById('comments').innerHTML = COMMENTAIRES.map(c=>{
 }).join('');
 const flat = [];
 const gal = document.getElementById('gallery');
-gal.innerHTML = GALERIE.map(g=>{
-  const figs = g.photos.map(n=>{
-    flat.push({src:G(n), titre:g.titre, detail:g.detail||''});
-    return `<figure data-i="${flat.length-1}"><img src="${G(n)}" loading="lazy" alt="${g.titre}"></figure>`;
-  }).join('');
-  const txt = `<h3>${g.titre}</h3>${g.detail?`<p class="g-detail">${g.detail}</p>`:''}`;
-  return g.photos.length<=2
-    ? `<div class="g-group g-solo"><div class="gallery">${figs}</div><div class="g-txt">${txt}</div></div>`
-    : `<div class="g-group">${txt}<div class="gallery">${figs}</div></div>`;
-}).join('');
+const addPhotos = g => g.photos.map(n=>{ flat.push({src:G(n), titre:g.titre, detail:g.detail||''}); return flat.length-1; });
+const [une, ...autres] = GALERIE;
+const uneIdx = addPhotos(une);
+gal.innerHTML = `<div class="g-group"><h3>${une.titre}</h3>${une.detail?`<p class="g-detail">${une.detail}</p>`:''}
+  <div class="mosaic">${uneIdx.map(i=>`<figure class="ph" data-i="${i}"><img src="${flat[i].src}" loading="lazy" alt="${une.titre}"></figure>`).join('')}</div></div>
+  <div class="g-head">Les rencontres de la série</div>
+  <div class="cards">${autres.map(g=>{ const idx=addPhotos(g);
+    return `<div class="rc" data-i="${idx[0]}"><figure class="ph">${idx.length>1?`<span class="n">${idx.length} photos</span>`:''}<img src="${flat[idx[0]].src}" loading="lazy" alt="${g.titre}"></figure>
+      <div class="rc-t"><b>${g.titre.replace(/^Rencontre avec /,'')}</b>${g.detail?`<span>${g.detail}</span>`:''}</div></div>`; }).join('')}</div>`;
 const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
 let cur = 0;
 function show(i){ cur=(i+flat.length)%flat.length; lbImg.src=flat[cur].src; lbImg.alt=flat[cur].titre;
   lbCap.innerHTML = `<b>${flat[cur].titre}</b>${flat[cur].detail}`; lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); }
 function hide(){ lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); }
-gal.addEventListener('click',e=>{ const f=e.target.closest('figure'); if(f) show(+f.dataset.i); });
+gal.addEventListener('click',e=>{ const f=e.target.closest('[data-i]'); if(f) show(+f.dataset.i); });
 lb.querySelector('.lb-close').onclick = hide;
 lb.querySelector('.lb-prev').onclick = e=>{ e.stopPropagation(); show(cur-1); };
 lb.querySelector('.lb-next').onclick = e=>{ e.stopPropagation(); show(cur+1); };
