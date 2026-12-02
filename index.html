@@ -177,8 +177,8 @@
   .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:600px){.two{grid-template-columns:1fr}}
   label.f{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:14px}
-  label.f input,label.f textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;font-weight:400;color:var(--ink);background:#fbfcfe}
-  label.f input:focus,label.f textarea:focus{outline:2px solid var(--sky);border-color:var(--sky)}
+  label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;font-weight:400;color:var(--ink);background:#fbfcfe}
+  label.f input:focus,label.f textarea:focus,label.f select:focus{outline:2px solid var(--sky);border-color:var(--sky)}
   label.f textarea{min-height:130px;resize:vertical}
   .hp{display:none}
   .fmsg{margin-top:14px;font-size:.95rem;min-height:1.4em}
@@ -367,13 +367,26 @@
       <div class="eyebrow">Boîte à idées</div>
       <h2>Une idée, un commentaire ?</h2>
       <p style="max-width:620px;margin-bottom:26px;color:#2c364b">Un invité que vous aimeriez entendre, un sujet à débattre, une remarque sur nos événements : dites-nous tout.</p>
-      <form class="form-card" style="max-width:680px" name="idees" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-ok="Merci pour votre message, il nous est bien parvenu !">
-        <input type="hidden" name="form-name" value="idees">
-        <p class="hp"><label>Ne pas remplir : <input name="bot-field"></label></p>
-        <label class="f">Votre nom (facultatif)<input name="nom" autocomplete="name"></label>
-        <label class="f">Votre message<textarea name="message" required></textarea></label>
+      <form class="form-card" style="max-width:680px" name="idees" action="https://formspree.io/f/xoedgkjd" method="POST" data-formspree data-ok="Merci pour votre message ! Votre proposition a bien été envoyée à MARGOZA.">
+        <input type="hidden" name="_subject" value="Nouvelle proposition — Boîte à idées MARGOZA">
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="f">Type de proposition
+          <select name="type" required>
+            <option value="" selected disabled>Choisissez une catégorie</option>
+            <option>Proposer un intervenant</option>
+            <option>Suggérer un sujet de débat</option>
+            <option>Proposer un événement</option>
+            <option>Faire une remarque ou une suggestion</option>
+          </select>
+        </label>
+        <label class="f">Votre proposition<textarea name="message" required placeholder="Décrivez votre idée ici…"></textarea></label>
+        <div class="two">
+          <label class="f">Prénom (facultatif)<input name="prenom" autocomplete="given-name"></label>
+          <label class="f">Adresse e-mail (facultatif)<input type="email" name="email" autocomplete="email"></label>
+        </div>
         <button class="btn navy" type="submit">Envoyer</button>
-        <div class="fmsg" role="status"></div>
+        <div class="fmsg" role="status" aria-live="polite"></div>
+        <p class="priv">Vos coordonnées sont facultatives et servent uniquement si nous souhaitons vous répondre.</p>
       </form>
       <p style="max-width:680px;margin:10px 0 0;font-size:.85rem;color:var(--muted)">Les messages sont relus avant d'être publiés ci-dessous.</p>
       <div id="comments" style="max-width:680px;margin-top:26px"></div>
@@ -540,7 +553,7 @@ lb.addEventListener('click',e=>{ if(e.target===lb) hide(); });
 document.addEventListener('keydown',e=>{ if(!lb.classList.contains('open')) return;
   if(e.key==='Escape') hide(); if(e.key==='ArrowRight') show(cur+1); if(e.key==='ArrowLeft') show(cur-1); });
 
-/* ==== FORMULAIRES (adhésion + boîte à idées) : reçus dans Netlify > Forms ==== */
+/* ==== FORMULAIRES ==== */
 document.querySelectorAll('form[data-netlify]').forEach(f=>{
   f.addEventListener('submit', async e=>{
     e.preventDefault();
@@ -550,6 +563,23 @@ document.querySelectorAll('form[data-netlify]').forEach(f=>{
       const r = await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:new URLSearchParams(new FormData(f)).toString()});
       if(!r.ok) throw new Error('http '+r.status);
+      f.reset(); msg.className='fmsg ok'; msg.textContent=f.dataset.ok;
+    }catch(err){
+      msg.className='fmsg err'; msg.textContent="L'envoi a échoué. Écrivez-nous à "+EMAIL+".";
+    }finally{ btn.disabled=false; }
+  });
+});
+
+document.querySelectorAll('form[data-formspree]').forEach(f=>{
+  f.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const msg=f.querySelector('.fmsg'), btn=f.querySelector('button[type=submit]');
+    btn.disabled=true; msg.className='fmsg'; msg.textContent='Envoi en cours…';
+    try{
+      const r=await fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},
+        body:new FormData(f)});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.error||'Erreur d’envoi');
       f.reset(); msg.className='fmsg ok'; msg.textContent=f.dataset.ok;
     }catch(err){
       msg.className='fmsg err'; msg.textContent="L'envoi a échoué. Écrivez-nous à "+EMAIL+".";
